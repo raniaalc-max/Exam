@@ -1293,7 +1293,7 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
         const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data.toString() });
         if (!r.ok) throw new Error(r.status);
         f.reset(); msg.textContent = 'شكرًا لك! تم إرسال رسالتك بنجاح.'; msg.className = 'fbk-msg ok';
-      } catch (err) { msg.textContent = 'تعذّر الإرسال، حاول مرة أخرى بعد قليل.'; msg.className = 'fbk-msg err'; }
+      } catch (err) { msg.textContent = 'تعذّر الإرسال، حاول مرة أخرى بعد قليل.' + (err && err.message ? ' (' + err.message + ')' : ''); msg.className = 'fbk-msg err'; }
       btn.disabled = false;
     };
   }
