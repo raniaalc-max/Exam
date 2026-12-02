@@ -203,6 +203,7 @@ footer .legal{flex-basis:100%;font-size:.68rem;line-height:1.6;opacity:.85}
 footer .legal p{margin:0 0 3px}
 footer .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-block:16px}
 footer .legal{width:100%}
+footer .visits{margin:0;font-size:.85rem;color:var(--muted)}footer .visits b{color:var(--navy)}
 footer .fbk-link{color:var(--navy-2);font-weight:600;text-decoration:none;font-size:.9rem;padding:4px 0}
 .fbk-home{text-align:center;margin-top:22px}.fbk-home .btn{padding:10px 20px;font-size:1rem}
 .fbk-lead{color:var(--muted);margin:6px 0 16px}
@@ -261,6 +262,7 @@ body{overflow-x:hidden}
       <p>هذا العمل مبادرة تعليمية خدمية مستقلة، أُعدّت لأغراض التدريب والمراجعة، ولا تمثل وزارة التربية ولا تصدر عنها، ولا يُعد استخدامها أو الاطلاع عليها اعتمادًا أو موافقة رسمية من الوزارة.</p>
       <p>© 2026 – جميع الحقوق محفوظة.</p>
     </div>
+    <p class="visits" id="visitsBox" hidden>👁 عدد زيارات الموقع: <b id="visitsN"></b></p>
     <div class="legal credit2"><p>إعداد وتنسيق: المعلمة رانيا عبد الرازق</p><p>مبادرة تعليمية خدمية مستقلة – غير تابعة لوزارة التربية.</p></div>
   </div>
 </footer>
@@ -1231,6 +1233,18 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
     : p.replace(FR, FRH).replace(/\^(\S)/g, '<sup>$1</sup>').replace(/~([^~]+)~/g, '<span class="ov">$1</span>')).join('');
   const HAS_FB = !!document.querySelector('form[name="feedback"]');
   if (HAS_FB) document.querySelector('.fbk-link').hidden = false;
+  if (HAS_FB) (async () => {
+    let first = true;
+    try { first = !sessionStorage.getItem('visited'); sessionStorage.setItem('visited', '1'); } catch (e) {}
+    try {
+      const r = await fetch('/.netlify/functions/visits', { method: first ? 'POST' : 'GET', cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (typeof d.visits !== 'number' || d.visits < 1) return;
+      document.getElementById('visitsN').textContent = d.visits.toLocaleString('ar-EG');
+      document.getElementById('visitsBox').hidden = false;
+    } catch (e) {}
+  })();
   const count = u => (u.tf||[]).length + (u.mcq||[]).length;
   const LOGO = document.querySelector('.band img').src;
   document.getElementById('homeBtn').onclick = () => go('');
