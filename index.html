@@ -203,6 +203,17 @@ footer .legal{flex-basis:100%;font-size:.68rem;line-height:1.6;opacity:.85}
 footer .legal p{margin:0 0 3px}
 footer .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-block:16px}
 footer .legal{width:100%}
+footer .fbk-link{color:var(--navy-2);font-weight:600;text-decoration:none;font-size:.9rem;padding:4px 0}
+.fbk-home{text-align:center;margin-top:22px}.fbk-home .btn{padding:10px 20px;font-size:1rem}
+.fbk-lead{color:var(--muted);margin:6px 0 16px}
+.fbk{display:flex;flex-direction:column;gap:14px;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.fbk label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.95rem}
+.fbk small{font-weight:400;color:var(--muted)}
+.fbk input,.fbk select,.fbk textarea{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper);color:var(--ink);width:100%;box-sizing:border-box}
+.fbk input:focus,.fbk select:focus,.fbk textarea:focus{outline:2px solid var(--navy-2);outline-offset:1px}
+.fbk .btn{align-self:flex-start;padding:10px 28px;font-size:1rem;min-height:44px}
+.fbk .hp{display:none}
+.fbk-msg{margin:0;font-weight:600}.fbk-msg.ok{color:#1a7f4b}.fbk-msg.err{color:#b42318}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:hidden}
 .opt{min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -232,6 +243,7 @@ body{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+<form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><input name="role"><input name="grade"><textarea name="message"></textarea><input name="bot-field"></form>
 <header class="band">
   <div class="wrap">
     <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI1NiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwQTFGNUMiIHN0cm9rZS13aWR0aD0iNSIvPjxwb2x5Z29uIHBvaW50cz0iNjAsMTggOTYuNCw4MSAyMy42LDgxIiBmaWxsPSJub25lIiBzdHJva2U9IiMwQTFGNUMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDcyQ0UiIHN0cm9rZS13aWR0aD0iNSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iMTgiIHI9IjguNSIgZmlsbD0iIzZBNUFDRCIvPjxjaXJjbGUgY3g9Ijk2LjQiIGN5PSI4MSIgcj0iOC41IiBmaWxsPSIjMjJDOEQ0Ii8+PGNpcmNsZSBjeD0iMjMuNiIgY3k9IjgxIiByPSI4LjUiIGZpbGw9IiMwMDcyQ0UiLz48L3N2Zz4K" alt="شعار بنك الأسئلة">
@@ -242,6 +254,7 @@ body{overflow-x:hidden}
 <main class="wrap" id="app" aria-live="polite"></main>
 <footer>
   <div class="wrap">
+    <a class="fbk-link" href="#feedback" hidden>💬 اقتراحات وملاحظات</a>
     <span>المرجع الرسمي: الكتاب المدرسي</span>
     <div class="legal">
       <p>جميع حقوق الملكية الفكرية للمناهج والكتب المدرسية محفوظة لوزارة التربية بدولة الكويت وأصحاب الحقوق.</p>
@@ -1216,6 +1229,8 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
   const fmt = s => String(s).split('$').map((p,i) => i%2
     ? `<span class="m" dir="ltr">${mfmt(p)}</span>`
     : p.replace(FR, FRH).replace(/\^(\S)/g, '<sup>$1</sup>').replace(/~([^~]+)~/g, '<span class="ov">$1</span>')).join('');
+  const HAS_FB = !!document.querySelector('form[name="feedback"]');
+  if (HAS_FB) document.querySelector('.fbk-link').hidden = false;
   const count = u => (u.tf||[]).length + (u.mcq||[]).length;
   const LOGO = document.querySelector('.band img').src;
   document.getElementById('homeBtn').onclick = () => go('');
@@ -1250,7 +1265,37 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
           <span class="g">${chips('sec')}</span>
           <span class="go">اختيار الصف ←</span>
         </a>
-      </div>`;
+      </div>
+      ${HAS_FB ? '<div class="fbk-home"><a class="btn" href="#feedback">💬 اقتراحات وملاحظات</a></div>' : ''}`;
+  }
+
+  function feedback(){
+    $app.innerHTML = `
+      <nav class="crumbs"><a href="#">الرئيسية</a><span>‹</span><span>اقتراحات وملاحظات</span></nav>
+      <h1>اقتراحات وملاحظات</h1>
+      <p class="lead fbk-lead">يسعدنا سماع رأيك في الموقع واقتراحاتك لتطويره، أو أي ملاحظة على سؤال معيّن.</p>
+      <form class="fbk" id="fbkForm" novalidate>
+        <label><span>الاسم <small>(اختياري)</small></span><input name="name" autocomplete="name" maxlength="80"></label>
+        <label><span>الصفة <small>(اختياري)</small></span><select name="role"><option value="">—</option><option>طالب / طالبة</option><option>ولي أمر</option><option>معلم / معلمة</option><option>أخرى</option></select></label>
+        <label><span>الصف <small>(اختياري)</small></span><select name="grade"><option value="">—</option>${['السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر علمي','الثاني عشر علمي'].map(g=>`<option>الصف ${g}</option>`).join('')}</select></label>
+        <label><span>اقتراحك أو ملاحظتك</span><textarea name="message" rows="5" required maxlength="3000"></textarea></label>
+        <p class="hp" aria-hidden="true"><label>اتركه فارغًا<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <button class="btn primary" type="submit">إرسال</button>
+        <p class="fbk-msg" id="fbkMsg" role="status"></p>
+      </form>`;
+    const f = document.getElementById('fbkForm'), msg = document.getElementById('fbkMsg');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      if (!f.message.value.trim()) { msg.textContent = 'من فضلك اكتب اقتراحك أو ملاحظتك أولًا.'; msg.className = 'fbk-msg err'; f.message.focus(); return; }
+      const btn = f.querySelector('button'); btn.disabled = true; msg.textContent = 'جارٍ الإرسال…'; msg.className = 'fbk-msg';
+      const data = new URLSearchParams(new FormData(f)); data.append('form-name', 'feedback');
+      try {
+        const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data.toString() });
+        if (!r.ok) throw new Error(r.status);
+        f.reset(); msg.textContent = 'شكرًا لك! تم إرسال رسالتك بنجاح.'; msg.className = 'fbk-msg ok';
+      } catch (err) { msg.textContent = 'تعذّر الإرسال، حاول مرة أخرى بعد قليل.'; msg.className = 'fbk-msg err'; }
+      btn.disabled = false;
+    };
   }
 
   function stage(sk){
@@ -1405,6 +1450,7 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
     const p = h.split('-');
     try{
       if (h === 'demo') return unit('demo');
+      if (h === 'feedback' && HAS_FB) return feedback();
       if (p[0] === 'print' && p.length === 5 && BANK[p[1]]) return printUnit(p[1], p[2], p[3], p[4]);
       if (p.length === 1 && BANK[p[0]]) return stage(p[0]);
       if (p.length === 2 && BANK[p[0]] && BANK[p[0]].grades[p[1]]) return grade(p[0], p[1]);
