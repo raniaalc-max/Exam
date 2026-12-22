@@ -93,6 +93,32 @@ h2{font-size:1.2rem;font-weight:700;color:var(--navy)}
 .tile .act{flex:1;text-align:center;text-decoration:none;font-size:.88rem;font-weight:600;border:1px solid var(--navy-2);color:var(--navy-2);border-radius:8px;padding:6px 8px;white-space:nowrap}
 .tile .act.pdf{background:var(--navy-2);color:#fff}
 .tile .act:hover{filter:brightness(1.08)}
+.announce{display:flex;align-items:center;gap:14px;margin:4px auto 14px;max-width:720px;text-decoration:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 8px 22px rgba(234,88,12,.28);animation:annPulse 2.4s ease-in-out infinite}
+.announce .ic{font-size:2rem;line-height:1}
+.announce b{display:block;font-family:var(--display);font-size:1.15rem;font-weight:800}
+.announce span{font-size:.92rem;opacity:.95}
+.announce .new{flex:none;background:#fff;color:#ea580c;font-weight:800;font-size:.8rem;border-radius:99px;padding:3px 10px;margin-inline-start:auto}
+@keyframes annPulse{50%{box-shadow:0 8px 30px rgba(234,88,12,.5);transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.announce{animation:none}}
+.res-h{margin-top:26px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.rcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:18px 14px 14px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+a.rcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,36,61,.1)}
+.rcard .ri{font-size:2.3rem;line-height:1;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.rcard .rn{font-family:var(--display);font-weight:800;font-size:1.08rem;color:var(--navy)}
+.rcard .rs{font-size:.84rem;color:var(--muted)}
+.rcard .badge-new{background:var(--c);color:#fff;font-size:.72rem;font-weight:800;border-radius:99px;padding:2px 9px}
+.rcard .acts{display:flex;gap:8px;margin-top:6px;width:100%}
+.rcard .act{flex:1;text-align:center;text-decoration:none;font-size:.88rem;font-weight:700;border:1px solid var(--c);color:var(--c);border-radius:8px;padding:6px 8px}
+.rcard .act.f{background:var(--c);color:#fff}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:18px}
+.model{background:var(--card);border:1px solid var(--line);border-top:5px solid #ea580c;border-radius:12px;padding:14px 16px}
+.model h3{font-family:var(--display);font-size:1.1rem;color:var(--navy);margin:0 0 10px}
+.model .acts{display:flex;gap:8px}
+.model a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:.9rem;border-radius:8px;padding:8px 6px;border:1px solid #ea580c;color:#ea580c}
+.model a.q1{background:#ea580c;color:#fff}
+.src{margin-top:18px;font-size:.85rem;color:var(--muted);text-align:center;line-height:1.8}
+.src a{color:var(--navy-2)}
 footer .credit2{border-top:1px dashed var(--line);padding-top:6px;width:100%}
 /* Printable unit */
 body.printing{background:#fff;color:#0A1F5C}
@@ -1262,6 +1288,11 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
   function home(){
     const chips = st => Object.values(BANK[st].grades).map(g => `<span class="chip">${g.name}</span>`).join('');
     $app.innerHTML = `
+      <a class="announce" href="#mid">
+        <span class="ic">📢</span>
+        <span><b>بناءً على طلبكم… تم إنزال نماذج امتحانات التوجيه</b><span>للصفوف السادس والسابع والثامن والتاسع (٧ نماذج مع الإجابات لكل صف)، مع تمارين الكتاب والأسئلة الموضوعية</span></span>
+        <span class="new">جديد</span>
+      </a>
       <section class="hero">
         <img src="${LOGO}" alt="شعار بنك الأسئلة">
         <h1>بنك الأسئلة الموضوعية<br>لمادة الرياضيات</h1>
@@ -1333,7 +1364,25 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
         return tm.soon
           ? `<div class="tile soon" aria-disabled="true"><span class="n">${tm.name}</span><span class="s badge">${s}</span></div>`
           : `<a class="tile" href="#${sk}-${gk}-${tk}"><span class="n">${tm.name}</span><span class="s${n?' ready':''}">${s}</span></a>`;
-      }).join('')}</div>`;
+      }).join('')}</div>` + (sk === 'mid' && RES_GRADES.includes(gk) ? resources(gk) : '');
+  }
+
+  /* ---------- ملفات الصف: نماذج التوجيه + تمارين الكتاب + الأسئلة الموضوعية (المرحلة المتوسطة) ---------- */
+  const RES_GRADES = ['g6','g7','g8','g9'], MODELS = 7;
+  function resources(gk){
+    return `<h2 class="res-h">ملفات الصف للتحميل</h2><div class="res">
+      <a class="rcard" style="--c:#ea580c" href="#mid-${gk}-guide"><span class="ri">📝</span><span class="rn">نماذج امتحانات التوجيه</span><span class="rs">${ar(MODELS)} نماذج مع الإجابات · الفصل الأول</span><span class="badge-new">جديد</span></a>
+      <a class="rcard" style="--c:#16a34a" href="files/${gk}-worksheets.pdf" target="_blank" rel="noopener"><span class="ri">📚</span><span class="rn">تمارين الكتاب</span><span class="rs">التمارين الذاتية للوحدات ٢ و٣ و٤ مع الإجابات</span><span class="acts"><span class="act f">📄 فتح الملف</span></span></a>
+      <div class="rcard" style="--c:#6A5ACD"><span class="ri">✅</span><span class="rn">الأسئلة الموضوعية</span><span class="rs">البنود الموضوعية للوحدات ٢ و٣ و٤</span><span class="acts"><a class="act f" href="files/${gk}-objective.pdf" target="_blank" rel="noopener">📄 الأسئلة</a><a class="act" href="files/${gk}-objective-answers.pdf" target="_blank" rel="noopener">✔️ الإجابات</a></span></div>
+    </div>`;
+  }
+  function guide(sk, gk){
+    const st = BANK[sk], g = st.grades[gk], N = ['١','٢','٣','٤','٥','٦','٧'];
+    $app.innerHTML = crumbs([['الرئيسية',''],[st.name,sk],[g.name,`${sk}-${gk}`],['نماذج امتحانات التوجيه']]) + `
+      <h1>نماذج امتحانات التوجيه · ${g.name}</h1><p class="lead">الفصل الدراسي الأول · ${ar(MODELS)} نماذج مع الإجابات</p>
+      <div class="models">${N.map((n,i) => `<div class="model"><h3>النموذج ${n}</h3><div class="acts"><a class="q1" href="guide/${gk}-${i+1}q.pdf" target="_blank" rel="noopener">📄 الاختبار</a><a href="guide/${gk}-${i+1}a.pdf" target="_blank" rel="noopener">✅ الإجابة</a></div></div>`).join('')}</div>
+      <p class="src">المصدر: نماذج الاختبارات التجريبية للفصل الدراسي الأول ٢٠٢٦/٢٠٢٧ – منشورة على موقع التوجيه الفني للرياضيات<br><a href="https://mathgskuwait.com/almktbh-alilktrwnyh" target="_blank" rel="noopener">mathgskuwait.com ↗</a></p>
+      <p style="text-align:center;margin-top:14px"><a class="btn" href="#${sk}-${gk}">الرجوع إلى ${g.name}</a></p>`;
   }
 
   function term(sk, gk, tk){
@@ -1468,6 +1517,7 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
       if (p[0] === 'print' && p.length === 5 && BANK[p[1]]) return printUnit(p[1], p[2], p[3], p[4]);
       if (p.length === 1 && BANK[p[0]]) return stage(p[0]);
       if (p.length === 2 && BANK[p[0]] && BANK[p[0]].grades[p[1]]) return grade(p[0], p[1]);
+      if (p.length === 3 && p[0] === 'mid' && p[2] === 'guide' && RES_GRADES.includes(p[1])) return guide(p[0], p[1]);
       const G = BANK[p[0]] && BANK[p[0]].grades[p[1]], T = G && G.terms[p[2]];
       if (p.length === 3 && T) return term(p[0], p[1], p[2]);
       if (p.length === 4 && T && T.units[p[3]]) return unit(p[0], p[1], p[2], p[3]);
