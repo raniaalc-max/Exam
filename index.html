@@ -117,6 +117,13 @@ a.rcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,36,61,.1)
 .model .acts{display:flex;gap:8px}
 .model a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:.9rem;border-radius:8px;padding:8px 6px;border:1px solid #ea580c;color:#ea580c}
 .model a.q1{background:#ea580c;color:#fff}
+.xjump{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.xjump a{text-decoration:none;font-weight:800;color:#fff;background:var(--navy-2);border-radius:99px;padding:7px 16px}
+.xterm{margin-top:26px}
+.xterm>h2{font-family:var(--display);color:var(--navy);border-bottom:3px solid #ea580c;padding-bottom:6px}
+.xyear{font-family:var(--display);color:var(--navy-2);margin:22px 0 2px;font-size:1.12rem}
+.xtag{background:#16a34a;color:#fff;font-size:.72rem;border-radius:99px;padding:2px 9px;vertical-align:middle}
+.xnote{margin:0;color:var(--muted);font-size:.86rem}
 .src{margin-top:18px;font-size:.85rem;color:var(--muted);text-align:center;line-height:1.8}
 .src a{color:var(--navy-2)}
 footer .credit2{border-top:1px dashed var(--line);padding-top:6px;width:100%}
@@ -1288,6 +1295,11 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
   function home(){
     const chips = st => Object.values(BANK[st].grades).map(g => `<span class="chip">${g.name}</span>`).join('');
     $app.innerHTML = `
+      <a class="announce" href="#sec-g12-exams" style="background:linear-gradient(135deg,#6A5ACD,#0072CE);box-shadow:0 8px 22px rgba(0,114,206,.28)">
+        <span class="ic">📝</span>
+        <span><b>جديد: نماذج اختبارات الصف الثاني عشر علمي</b><span>${ar(EXAMS_COUNT)} نموذجًا للفصلين الأول والثاني من الأعوام ٢٠٢٢ حتى ٢٠٢٧، ومعظمها مع الإجابة</span></span>
+        <span class="new" style="color:#0072CE">جديد</span>
+      </a>
       <a class="announce" href="#mid">
         <span class="ic">📢</span>
         <span><b>بناءً على طلبكم… تم إنزال نماذج امتحانات التوجيه</b><span>للصفوف السادس والسابع والثامن والتاسع (٧ نماذج مع الإجابات لكل صف)، مع تمارين الكتاب والأسئلة الموضوعية وملخص القوانين</span></span>
@@ -1364,7 +1376,54 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
         return tm.soon
           ? `<div class="tile soon" aria-disabled="true"><span class="n">${tm.name}</span><span class="s badge">${s}</span></div>`
           : `<a class="tile" href="#${sk}-${gk}-${tk}"><span class="n">${tm.name}</span><span class="s${n?' ready':''}">${s}</span></a>`;
-      }).join('')}</div>` + (sk === 'mid' && RES_GRADES.includes(gk) ? resources(gk) : '');
+      }).join('')}</div>` + (sk === 'mid' && RES_GRADES.includes(gk) ? resources(gk) : '') + (sk === 'sec' && EXAMS[gk] ? examsCard(gk) : '');
+  }
+
+  /* ---------- نماذج اختبارات الثانوي (من مكتبة وزارة التربية الإلكترونية) ---------- */
+  const NUM = ['','١','٢','٣','٤','٥','٦','٧','٨','٩','١٠','١١','١٢'];
+  const EXAMS = { g12: [
+    { term: 'الفصل الدراسي الأول', years: [
+      { y: '٢٠٢٦ / ٢٠٢٧', tag: 'الأحدث', note: 'نماذج الاختبار التجريبي – الإجابة في ملف منفصل',
+        items: [1,2,3,4,5,6,7].map(n => ({ t: `النموذج ${NUM[n]}`, q: `t1-2627-${n}q`, a: `t1-2627-${n}a` })) },
+      { y: '٢٠٢٥ / ٢٠٢٦', note: 'نماذج اختبار – الإجابة في نفس الملف',
+        items: [1,2,3,4,5,6].map(n => ({ t: `النموذج ${NUM[n]}`, f: `t1-2526-${n}` })) },
+      { y: '٢٠٢٤ / ٢٠٢٥', note: 'نماذج اختبار – الإجابة في نفس الملف',
+        items: [1,2,3,4,5].map(n => ({ t: `النموذج ${NUM[n]}`, f: `t1-2425-${n}` })) },
+      { y: '٢٠٢٣ / ٢٠٢٤', note: 'نماذج اختبار تجريبي',
+        items: [1,2,3,4,5,6].map(n => ({ t: `النموذج ${NUM[n]}`, f: `t1-2324-${n}` })) },
+      { y: '٢٠٢٢ / ٢٠٢٣', note: 'نموذج إجابة امتحان الوزارة',
+        items: [{ t: 'امتحان الفترة الأولى', f: 't1-2223-moe' }] }
+    ]},
+    { term: 'الفصل الدراسي الثاني', years: [
+      { y: '٢٠٢٥ / ٢٠٢٦', note: 'الأسئلة مع الإجابة في نفس الملف (عدا النموذجين المكتوب عليهما: أسئلة فقط)',
+        items: [
+          ['نموذج امتحان ١',1],['نموذج امتحان ٢',2],['نموذج اختبار تجريبي ١',3],['نموذج تجريبي',4],['نموذج امتحان تجريبي ٢',5],['نموذج امتحان تجريبي ٣ (أسئلة فقط)',6],
+          ['المنهج الكامل ١',7],['المنهج الكامل ٢ (أسئلة فقط)',8],['المنهج الكامل ٣',9],['المنهج الكامل ٤',10],['المنهج الكامل ٥',11]
+        ].map(([t,n]) => ({ t, f: `t2-2526-${n}` })) },
+      { y: '٢٠٢٣ / ٢٠٢٤', note: 'نموذج مع الإجابة',
+        items: [{ t: 'النموذج ٣', f: 't2-2324-3' }] },
+      { y: 'أعوام سابقة', note: 'ملف مجمّع لاختبارات الأعوام السابقة (ملف كبير ٢٢ ميجا)',
+        items: [{ t: 'اختبارات الأعوام السابقة', f: 't2-past' }] }
+    ]}
+  ]};
+  const examCount = gk => EXAMS[gk].reduce((s,t) => s + t.years.reduce((a,y) => a + y.items.length, 0), 0);
+  const EXAMS_COUNT = examCount('g12');
+  function examsCard(gk){
+    return `<h2 class="res-h">ملفات الصف للتحميل</h2><div class="res">
+      <a class="rcard" style="--c:#ea580c" href="#sec-${gk}-exams"><span class="ri">📝</span><span class="rn">نماذج الاختبارات</span><span class="rs">${ar(examCount(gk))} نموذجًا · الفصل الأول والفصل الثاني</span><span class="badge-new">جديد</span></a>
+    </div>`;
+  }
+  function exams(sk, gk){
+    const st = BANK[sk], g = st.grades[gk];
+    const link = (f, cls, label) => `<a class="${cls}" href="exams/${gk}/${f}.pdf" target="_blank" rel="noopener">${label}</a>`;
+    $app.innerHTML = crumbs([['الرئيسية',''],[st.name,sk],[g.name,`${sk}-${gk}`],['نماذج الاختبارات']]) + `
+      <h1>نماذج الاختبارات · ${g.name}</h1><p class="lead">${ar(examCount(gk))} نموذجًا مرتبة حسب الفصل الدراسي والعام</p>
+      <nav class="xjump">${EXAMS[gk].map((t,i) => `<a href="javascript:void(0)" onclick="document.getElementById('xt${i}').scrollIntoView({behavior:'smooth'})">${t.term}</a>`).join('')}</nav>
+      ${EXAMS[gk].map((t,i) => `<section class="xterm" id="xt${i}"><h2>${t.term}</h2>${t.years.map(y => `
+        <h3 class="xyear">العام الدراسي ${y.y}${y.tag ? ` <span class="xtag">${y.tag}</span>` : ''}</h3><p class="xnote">${y.note}</p>
+        <div class="models">${y.items.map(it => `<div class="model"><h3>${it.t}</h3><div class="acts">${it.q ? link(it.q,'q1','📄 الاختبار') + link(it.a,'','✅ الإجابة') : link(it.f,'q1','📄 فتح النموذج')}</div></div>`).join('')}</div>`).join('')}</section>`).join('')}
+      <p class="src">المصدر: مكتبة الطالب – المكتبة الإلكترونية لوزارة التربية (الثاني عشر · الرياضيات)<br><a href="https://elibrary.moe.edu.kw/StudentsLibrary" target="_blank" rel="noopener">elibrary.moe.edu.kw ↗</a></p>
+      <p style="text-align:center;margin-top:14px"><a class="btn" href="#${sk}-${gk}">الرجوع إلى ${g.name}</a></p>`;
   }
 
   /* ---------- ملفات الصف: نماذج التوجيه + تمارين الكتاب + الأسئلة الموضوعية (المرحلة المتوسطة) ---------- */
@@ -1519,6 +1578,7 @@ const DEMO = { name: "نموذج توضيحي لشكل الأسئلة",
       if (p.length === 1 && BANK[p[0]]) return stage(p[0]);
       if (p.length === 2 && BANK[p[0]] && BANK[p[0]].grades[p[1]]) return grade(p[0], p[1]);
       if (p.length === 3 && p[0] === 'mid' && p[2] === 'guide' && RES_GRADES.includes(p[1])) return guide(p[0], p[1]);
+      if (p.length === 3 && p[0] === 'sec' && p[2] === 'exams' && EXAMS[p[1]]) return exams(p[0], p[1]);
       const G = BANK[p[0]] && BANK[p[0]].grades[p[1]], T = G && G.terms[p[2]];
       if (p.length === 3 && T) return term(p[0], p[1], p[2]);
       if (p.length === 4 && T && T.units[p[3]]) return unit(p[0], p[1], p[2], p[3]);
